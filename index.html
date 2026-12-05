@@ -2,1491 +2,1047 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0b14" />
+  <meta name="description" content="Portfolio de Dylan Lehmann, interactive media designer CFC basé à Sion : design graphique, photo, vidéo et web." />
   <title>Portfolio — Dylan Lehmann</title>
 
-  <!-- Typographies: Dela Gothic One + Dongle -->
-  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Dongle:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Typographies : Dela Gothic One (titres) + Dongle (texte) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Dongle:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <script>document.documentElement.classList.add('js');</script>
 
   <style>
-    /* ==========================
-       VARIABLES & RESET
-       ========================== */
+    /* ==========================================================
+       1. VARIABLES & BASE
+       ========================================================== */
     :root{
+      --bg:#0d0b14;
+      --panel:rgba(255,255,255,.045);
+      --line:rgba(255,255,255,.11);
       --accent:#a36af7;
-      --bg:#0f0f10;
-      --text:#ffffff;
-      --muted:#bdbdbd;
-      --btn-text:#161616;
-      --radius:999px;
+      --accent-soft:#d6c2ff;
+      --ink:#140a22;
+      --text:#f6f3ff;
+      --muted:#aaa3bd;
+      --display:'Dela Gothic One',system-ui,sans-serif;
+      --body:Dongle,'Trebuchet MS',system-ui,sans-serif;
+      --ease:cubic-bezier(.2,.8,.2,1);
+      --gutter:clamp(14px,4vw,64px);
     }
-    *{box-sizing:border-box}
-    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Dongle,system-ui,Arial;}
-
-    /* ==========================
-       LAYOUT: Header / Main / Footer
-       ========================== */
-    .app{min-height:100vh;display:flex;flex-direction:column}
-
-    /* ---------- HEADER (global) ---------- */
-    header{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:1200;width:calc(100% - 40px);display:flex;justify-content:center}
-    /* Navigation principale */
-    nav.mainNav{display:flex;gap:28px;background:transparent;padding:8px 18px;border-radius:var(--radius)}
-    nav.mainNav a{font-family:Dongle; font-weight:700; font-size:22px; color:var(--text);text-decoration:none;padding:10px 14px;border-radius:var(--radius);transition:color .18s,transform .18s;cursor:pointer}
-    nav.mainNav a:hover{color:var(--accent)}
-    nav.mainNav a.active{color:var(--accent)}
-
-    /* ---------- MARQUEE / GROS TITRE DÉFILANT ---------- */
-    /* placé entre la nav principale et le conteneur de chaque page */
-    .marquee{
-      margin-top:78px; /* laisse l'espace sous la nav */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      background:var(--bg);color:var(--text);
+      font:400 clamp(26px,1.9vw,31px)/1.08 var(--body);
       overflow:hidden;
-      width:100%;
-      pointer-events:none;
-      height:52px;
-      display:flex;
-      align-items:center;
-      justify-content:flex-start;
+      -webkit-font-smoothing:antialiased;
     }
-    .marqueeInner{
-      display:inline-block;
-      white-space:nowrap;
-      font-family:'Dela Gothic One',sans-serif;
-      font-size:42px;
-      letter-spacing:2px;
-      padding-left:100%;
-      transform:translateX(0);
-      animation:marquee 40s linear infinite;
-      color:var(--muted);
-      opacity:1;
+    a{color:inherit}
+    img{max-width:100%}
+    [hidden]{display:none!important}
+    :focus-visible{outline:2px solid var(--accent-soft);outline-offset:3px}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+    /* Fond : points révélés par un faisceau violet qui suit le curseur */
+    .bg{position:fixed;inset:0;z-index:0;pointer-events:none;--mx:50%;--my:28%;
+      background:radial-gradient(900px circle at 8% -10%,rgba(163,106,247,.13),transparent 60%)}
+    .bg::before{content:'';position:absolute;inset:0;
+      background:radial-gradient(540px circle at var(--mx) var(--my),rgba(163,106,247,.22),transparent 70%)}
+    .bg::after{content:'';position:absolute;inset:0;opacity:.75;
+      background-image:radial-gradient(rgba(255,255,255,.6) 1.2px,transparent 1.7px);background-size:30px 30px;
+      -webkit-mask-image:radial-gradient(360px circle at var(--mx) var(--my),#000,transparent 70%);
+              mask-image:radial-gradient(360px circle at var(--mx) var(--my),#000,transparent 70%)}
+
+    /* ==========================================================
+       2. STRUCTURE : barre du haut / bandeau / pages / pied
+       ========================================================== */
+    .app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
+
+    .topbar{flex:none;display:flex;justify-content:center;padding:14px 12px 0}
+    .nav{
+      position:relative;display:flex;gap:2px;padding:5px;
+      max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;
+      border-radius:999px;border:1px solid var(--line);
+      background:rgba(255,255,255,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
     }
-    @keyframes marquee{
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
+    .nav::-webkit-scrollbar{display:none}
+    .nav a{
+      position:relative;z-index:1;flex:none;text-decoration:none;
+      font-weight:700;font-size:clamp(24px,1.8vw,28px);line-height:1;
+      padding:12px clamp(12px,1.6vw,22px) 10px;border-radius:999px;color:var(--text);
+      transition:color .3s;
     }
+    .nav a:hover{color:var(--accent-soft)}
+    .nav a.active{color:var(--ink)}
+    .navPill{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:var(--accent);
+      transition:transform .55s cubic-bezier(.7,0,.2,1),width .55s cubic-bezier(.7,0,.2,1)}
 
-    /* ---------- PAGE CONTAINER (carousel horizontal) ---------- */
-    main.viewer{margin-top:0;padding-top:24px;display:block;overflow:hidden;position:relative}
-    .pages{display:flex;transition:transform .55s cubic-bezier(.2,.9,.2,1);width:500%; /* room for pages */}
-    .page{min-width:100vw;height:calc(100vh - 160px);display:flex;padding:48px;align-items:flex-start;justify-content:center}
+    /* Bandeau défilant : nom plein / « Portfolio » en contour */
+    .marquee{
+      flex:none;overflow:hidden;height:clamp(46px,6vw,72px);display:flex;align-items:center;pointer-events:none;
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+              mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+    }
+    .marqueeTrack{display:flex;width:max-content;animation:marquee 42s linear infinite}
+    .marqueeGroup{display:flex;align-items:center;gap:.55em;padding-right:.55em;white-space:nowrap;
+      font:400 clamp(28px,4.4vw,56px)/1 var(--display)}
+    .marqueeGroup .f{color:var(--accent)}
+    .marqueeGroup .o{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.55)}
+    .marqueeGroup i{width:.26em;height:.26em;border-radius:50%;background:var(--accent);flex:none}
+    @keyframes marquee{to{transform:translateX(-50%)}}
 
-    /* Each page contains a scrollable inner area so the right scrollbar scrolls inside a page */
-    .pageInner{width:100%;height:100%;overflow:auto;padding-right:28px}
+    /* Carrousel horizontal */
+    .viewer{flex:1;min-height:0;position:relative;overflow:hidden}
+    .pages{display:flex;height:100%;width:max-content;
+      transition:transform .75s cubic-bezier(.77,0,.18,1);will-change:transform}
+    .pages.no-anim{transition:none}
+    .page{flex:0 0 100vw;width:100vw;height:100%;padding:clamp(6px,1.2vw,16px) var(--gutter) 0}
+    @media (hover:hover){.page{padding-right:max(var(--gutter),44px)}}
 
-    /* Hide native scrollbars so the custom right scrollbar is the only visible one */
+    .pageInner{
+      height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+      padding:8px 0 56px;scrollbar-width:none;
+      -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);
+              mask-image:linear-gradient(#000 calc(100% - 26px),transparent);
+      opacity:0;transform:scale(.97);
+      transition:opacity .45s ease,transform .75s var(--ease);
+    }
     .pageInner::-webkit-scrollbar{display:none}
-    .pageInner{scrollbar-width:none; -ms-overflow-style:none;}
+    .page.is-current .pageInner{opacity:1;transform:none;transition-delay:.12s}
+    .pageInner > *{width:100%;max-width:1280px;margin-inline:auto}
 
-    /* Card / content wrapper */
-    .card{background:rgba(255,255,255,0.03);padding:28px;border-radius:16px;max-width:1200px;width:100%;box-shadow:0 6px 30px rgba(0,0,0,0.6);margin:0 auto}
+    /* Barre de défilement personnalisée (violette) */
+    .scrollbar{position:absolute;right:12px;top:10px;bottom:30px;width:12px;z-index:5;transition:opacity .3s}
+    .scrollbar.is-idle{opacity:0;pointer-events:none}
+    .scrollbar .track{position:relative;height:100%;border-radius:999px;background:rgba(255,255,255,.07)}
+    .scrollbar .thumb{position:absolute;top:0;left:0;width:100%;height:80px;border-radius:999px;background:var(--accent);cursor:grab;touch-action:none}
+    @media (hover:none){.scrollbar{display:none}}
 
-    /* Title fonts */
-    h1.title{font-family:'Dela Gothic One',sans-serif;font-size:44px;margin:0 0 14px}
-    h2.section{font-family:'Dela Gothic One',sans-serif;font-size:28px;margin:6px 0 12px}
+    footer{flex:none;display:flex;justify-content:space-between;align-items:center;
+      padding:4px var(--gutter) calc(8px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:clamp(22px,1.6vw,26px)}
+    footer a{display:inline-flex;padding:4px;border-radius:10px;transition:transform .25s var(--ease)}
+    footer a:hover{transform:translateY(-3px)}
 
-    p.lead{color:var(--muted);line-height:1.2;font-size:20px}
+    /* ==========================================================
+       3. ÉLÉMENTS COMMUNS
+       ========================================================== */
+    h1.title{font:400 clamp(30px,4.2vw,60px)/1.02 var(--display);letter-spacing:-.01em;margin:0 0 .35em}
+    h2.section{font:400 clamp(20px,2vw,28px)/1.1 var(--display);margin:0}
+    p.lead{color:var(--muted);font-size:clamp(27px,2.1vw,33px);line-height:1.08;max-width:60ch;margin:0 0 1em}
 
-    /* ==========================
-       BUTTONS
-       ========================== */
-    .btn{display:inline-block;background:#fff;color:var(--btn-text);padding:10px 18px;border-radius:var(--radius);border:0;font-family:Dongle;font-weight:500;font-size:18px;cursor:pointer;transition:transform .16s,background .16s,color .16s}
-    .btn:hover{background:var(--accent);color:#fff;transform:scale(1.05)}
+    .btn{
+      --tx:0px;--ty:0px;
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      height:52px;padding:2px 28px 0;border-radius:999px;border:1px solid transparent;
+      font:700 28px/1 var(--body);text-decoration:none;cursor:pointer;color:var(--ink);
+      background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/100% 0%,#fff;
+      transform:translate(var(--tx),var(--ty));
+      transition:background-size .4s var(--ease),color .3s,transform .25s var(--ease);
+    }
+    .btn:hover{background-size:100% 100%;color:#fff}
+    .btn.ghost{background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/100% 0%,transparent;color:var(--text);border-color:var(--line)}
+    .btn.ghost:hover{border-color:var(--accent)}
+    .actions{display:flex;flex-wrap:wrap;gap:12px}
 
-    /* Larger project buttons */
-    .btn.big{padding:22px 28px;font-size:20px;border-radius:20px}
-    
+    /* Curseur personnalisé (écrans à souris uniquement) */
+    .cursorDot,.cursorRing{position:fixed;left:0;top:0;pointer-events:none;z-index:9000;display:none}
+    html.fine .cursorDot,html.fine .cursorRing{display:grid}
+    html.fine,html.fine *{cursor:none!important}
+    .cursorDot{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;mix-blend-mode:difference}
+    .cursorRing{width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid rgba(255,255,255,.65);border-radius:50%;place-items:center;
+      transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background .3s,border-color .3s}
+    .cursorRing.hot{width:62px;height:62px;margin:-31px 0 0 -31px;border-color:var(--accent);background:rgba(163,106,247,.16)}
+    .cursorRing.label{width:94px;height:94px;margin:-47px 0 0 -47px;background:var(--accent);border-color:var(--accent);color:var(--ink)}
+    .cursorRing span{font:700 25px/1 var(--body);opacity:0;transition:opacity .2s}
+    .cursorRing.label span{opacity:1}
 
-    /* ==========================
-       CUSTOM CURSOR
-       ========================== */
-    .cursor{position:fixed;left:0;top:0;width:18px;height:18px;border-radius:50%;background:#fff;pointer-events:none;transform:translate(-50%,-50%) scale(1);transition:transform .12s ease;z-index:2000}
-    .cursor.big{transform:translate(-50%,-50%) scale(2.4)}
+    /* ==========================================================
+       4. ACCUEIL
+       ========================================================== */
+    .hero{
+      display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+      gap:clamp(18px,3vw,40px) clamp(24px,4vw,64px);align-items:end;padding-top:clamp(4px,1.6vw,20px);
+    }
+    .heroTitle{margin:0;font:400 clamp(34px,5.8vw,88px)/1 var(--display);letter-spacing:-.02em}
+    .line{display:block;overflow:hidden;padding-bottom:.1em}
+    .line > span{display:block}
+    .js .line > span{transform:translateY(112%)}
+    .ready .line > span{animation:rise 1.1s var(--ease) both;animation-delay:calc(var(--n) * .1s + .1s)}
+    @keyframes rise{from{transform:translateY(112%)}to{transform:none}}
+    .heroSide{display:grid;gap:20px;padding-bottom:.4em}
+    .heroSide p.lead{margin:0}
+    .heroBanner{
+      grid-column:1 / -1;width:100%;height:clamp(120px,19vw,250px);object-fit:cover;
+      border-radius:30px;border:1px solid var(--line);background:var(--panel);display:block;
+    }
+    .js .heroBanner{clip-path:inset(0 100% 0 0 round 30px)}
+    .ready .heroBanner{animation:unveil 1.2s .55s var(--ease) both}
+    @keyframes unveil{from{clip-path:inset(0 100% 0 0 round 30px)}to{clip-path:inset(0 0 0 0 round 30px)}}
+    .heroBanner.is-broken{visibility:hidden}
 
-    /* ==========================
-       RIGHT SCROLLBAR (vertical within current page)
-       ========================== */
-    .scrollbar{position:fixed;right:14px;top:56px;bottom:56px;width:18px;display:flex;align-items:flex-start;justify-content:center;z-index:1100}
-    .scrollbar .track{width:10px;background:rgba(255,255,255,0.06);border-radius:999px;height:100%;position:relative}
-    .scrollbar .thumb{position:absolute;left:50%;transform:translateX(-50%);width:100%;height:80px;background:var(--accent);border-radius:999px;cursor:pointer}
+    .journey{margin-top:clamp(36px,5vw,72px);padding:clamp(22px,3vw,42px);border-radius:34px;background:var(--panel);border:1px solid var(--line)}
+    .journey h2.section{margin-bottom:clamp(20px,3vw,36px)}
+    .journeyGrid{display:grid;grid-template-columns:1fr 1fr}
+    .col{padding:0 clamp(10px,3vw,44px)}
+    .col:first-child{padding-left:0}
+    .col + .col{border-left:1px solid var(--line)}
+    .col h3{font:400 clamp(17px,1.6vw,22px)/1.1 var(--display);margin:0 0 26px;color:var(--accent-soft)}
+    .timeline{list-style:none;margin:0;padding:0 0 0 36px;position:relative}
+    .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:30px;width:3px;border-radius:3px;
+      background:linear-gradient(var(--accent),rgba(163,106,247,.08));
+      transform:scaleY(0);transform-origin:top;transition:transform 1.5s var(--ease)}
+    .timeline.is-in::before{transform:scaleY(1)}
+    .timeline li{position:relative;padding-bottom:26px;opacity:0;transform:translateX(-14px);
+      transition:opacity .6s ease,transform .7s var(--ease);transition-delay:calc(var(--i) * .16s)}
+    .timeline.is-in li{opacity:1;transform:none}
+    .timeline li::before{content:'';position:absolute;left:-36px;top:5px;width:17px;height:17px;border-radius:50%;
+      background:var(--bg);border:3px solid var(--accent);box-shadow:0 0 14px rgba(163,106,247,.6)}
+    .timeline h4{margin:0;font-weight:700;font-size:clamp(27px,2.1vw,32px);line-height:1}
+    .timeline time{display:block;color:var(--muted);margin-top:4px}
 
-    /* ==========================
-       PROJECTS SUB-NAV (left in Projects page)
-       ========================== */
-    .projectsLayout{display:flex;gap:24px;align-items:flex-start}
-    .projectsNav{width:160px;display:flex;flex-direction:column;gap:12px}
-    .projectsNav a{font-family:Dongle;font-weight:700;font-size:20px;color:var(--text);text-decoration:none;padding:8px 12px;border-radius:12px}
-    .projectsNav a.small{font-size:16px;color:var(--muted)}
-    .projectsNav a:hover{color:var(--accent)}
-    .projectsNav a.active{color:var(--accent)}
+    /* ==========================================================
+       5. COMPÉTENCES
+       ========================================================== */
+    .skillGroup{display:grid;grid-template-columns:minmax(150px,.38fr) 1fr;gap:18px clamp(24px,5vw,72px);padding:30px 0;border-top:1px solid var(--line)}
+    .skillList{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+    .skill{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:end}
+    .skillName{font-weight:700;font-size:1.08em;line-height:1}
+    .skillVal{color:var(--accent-soft);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+    .skillBar{grid-column:1 / -1;height:14px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+    .skillBar i{display:block;height:100%;width:0;border-radius:inherit;
+      background:linear-gradient(90deg,#7b3fe0,var(--accent) 60%,var(--accent-soft));
+      box-shadow:0 0 18px rgba(163,106,247,.55);transition:width 1.15s var(--ease)}
 
-    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;align-items:start;justify-items:center}
-    .projCard{background:rgba(255,255,255,0.02);border-radius:12px;padding:8px;cursor:pointer;overflow:hidden;max-width:420px;width:100%}
-    .projCard img{width:100%;height:220px;object-fit:cover;border-radius:8px;display:block}
-    .projCard .label{padding:8px;font-family:Dongle;font-weight:500;text-align:left}
+    /* ==========================================================
+       6. PROJETS : liste + catégories
+       ========================================================== */
+    .projectsLayout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start;margin-top:12px}
+    .projectsNav{position:sticky;top:0;display:flex;flex-direction:column;gap:6px}
+    .tab{
+      display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-align:left;
+      padding:12px 16px 10px;border-radius:16px;border:1px solid transparent;background:none;cursor:pointer;
+      color:var(--muted);font:700 28px/1 var(--body);transition:color .25s,background .25s,border-color .25s;
+    }
+    .tab small{font-size:.8em;opacity:.7}
+    .tab:hover{color:var(--text)}
+    .tab[aria-selected="true"]{color:var(--text);background:var(--panel);border-color:var(--accent)}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(18px,2vw,28px)}
+    .projCard{display:grid;gap:12px;text-decoration:none;color:inherit;align-content:start}
+    .projCard.pop{animation:pop .55s var(--ease) both;animation-delay:calc(var(--k) * .06s)}
+    @keyframes pop{from{opacity:0;transform:translateY(16px)}}
+    .thumb{position:relative;display:grid;place-items:center;aspect-ratio:4/5;border-radius:24px;overflow:hidden;
+      background:var(--panel);border:1px solid var(--line);transition:border-color .3s,box-shadow .5s}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease)}
+    .projCard:hover .thumb,.projCard:focus-visible .thumb{border-color:var(--accent);box-shadow:0 22px 50px -20px rgba(163,106,247,.6)}
+    .projCard:hover .thumb img{transform:scale(1.06)}
+    .meta{display:grid;gap:2px;padding-inline:4px}
+    .kind{color:var(--accent-soft);line-height:1}
+    .name{font-weight:700;font-size:1.12em;line-height:1}
 
-    /* Hover effect for project images follows .btn rules */
-    .projCard:hover {
-  transform: scale(1.02);
-  background-color: #a36af7; /* couleur au hover */
-  
-}
+    /* ==========================================================
+       7. PAGES PROJET
+       ========================================================== */
+    .projectHead{display:grid;gap:18px;margin-bottom:30px;max-width:900px;margin-inline:0}
+    .projectHead p.lead{margin:0}
+    .back{display:inline-flex;align-items:center;gap:8px;width:max-content;text-decoration:none;font-weight:700;
+      padding:10px 20px 8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+      transition:border-color .25s,color .25s,transform .25s var(--ease)}
+    .back:hover{border-color:var(--accent);color:var(--accent-soft);transform:translateX(-3px)}
+    .back svg{width:20px;height:20px;margin-top:-2px}
+    .projectTitle{display:grid;gap:14px;justify-items:start}
+    .projectTitle h1{margin:0}
+    .pill{display:inline-block;padding:4px 16px 2px;border-radius:999px;background:rgba(163,106,247,.18);color:var(--accent-soft);font-weight:700;line-height:1.1}
 
-    /* ==========================
-       SKILLS: progress bars (agrandies pour lisibilité)
-       ========================== */
-    .skillsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-    .skill{background:rgba(255,255,255,0.02);padding:14px;border-radius:10px}
-    .skill .label{display:flex;justify-content:space-between;font-family:Dongle;font-weight:500}
-    .skill .track{height:16px;background:rgba(255,255,255,0.05);border-radius:999px;margin-top:10px;overflow:hidden}
-    .skill .fill{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .9s cubic-bezier(.2,.9,.2,1)}
+    .masonry{columns:3 300px;column-gap:18px}
+    .shot{
+      display:block;width:100%;margin:0 0 18px;padding:0;border:0;border-radius:20px;overflow:hidden;
+      background:var(--panel);break-inside:avoid;position:relative;min-height:140px;
+    }
+    .shot img{display:block;width:100%;height:auto;transition:transform .8s var(--ease)}
+    .shot:hover img{transform:scale(1.045)}
+    .shot.is-missing,.thumb.is-missing{display:grid;place-items:center;min-height:160px;color:var(--muted)}
+    .shot.is-missing::after,.thumb.is-missing::after{content:'Image introuvable';position:absolute}
+    img.is-broken{visibility:hidden}
+    .videoWrap{max-width:1100px;margin-inline:0;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#000}
+    .videoWrap video{display:block;width:100%;height:auto;aspect-ratio:16/9}
 
-    /* ==========================
-       CONTACT FORM (champs agrandis & visibles)
-       ========================== */
-    form.contact{display:flex;flex-direction:column;gap:14px;max-width:1800px}
-    input[type=text], input[type=email], textarea{padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text);font-family:Dongle;width:100%;display:block;font-size:16px}
+    .pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+    .pager a{display:grid;gap:4px;padding:20px 24px 16px;border-radius:24px;text-decoration:none;
+      border:1px solid var(--line);background:var(--panel);transition:border-color .3s,transform .4s var(--ease)}
+    .pager a:hover{border-color:var(--accent);transform:translateY(-3px)}
+    .pager small{color:var(--muted)}
+    .pager span{font-weight:700;font-size:1.1em;line-height:1.05}
+    .pager .next{text-align:right}
+
+    /* ==========================================================
+       8. À PROPOS
+       ========================================================== */
+    .about{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start;padding-top:10px}
+    .portrait{position:sticky;top:10px;width:100%;aspect-ratio:4/5;object-fit:cover;display:block;
+      border-radius:32px 32px 120px 32px;outline:2px solid var(--accent);outline-offset:10px;background:var(--panel)}
+    .aboutText p{color:#d9d3e8;max-width:62ch;margin:0 0 .85em}
+    .aboutClose{font:400 clamp(20px,2.4vw,32px)/1.15 var(--display);max-width:20em;margin:1.2em 0 .5em}
+    .aboutText .actions{margin-top:22px}
+
+    /* ==========================================================
+       9. CONTACT
+       ========================================================== */
+    .contactCard{max-width:860px;margin-inline:0;padding:clamp(20px,3vw,36px);border-radius:34px;background:var(--panel);border:1px solid var(--line)}
+    form.contact{display:grid;gap:14px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:grid;gap:6px}
+    input[type=text],input[type=email],textarea{
+      width:100%;padding:16px 20px 12px;border-radius:18px;border:1px solid var(--line);
+      background:rgba(255,255,255,.04);color:var(--text);font:400 30px/1.1 var(--body);
+      transition:border-color .25s,box-shadow .25s,background .25s;
+    }
+    input::placeholder,textarea::placeholder{color:#8f88a4}
+    input:focus,textarea:focus{outline:none;border-color:var(--accent);background:rgba(163,106,247,.07);box-shadow:0 0 0 4px rgba(163,106,247,.18)}
     textarea{min-height:200px;resize:vertical}
-    .error{color:#ff7b7b;font-size:14px}
+    [aria-invalid="true"]{border-color:#ff7b7b!important}
+    .error{color:#ff9b9b;font-size:.9em}
+    #formStatus{color:var(--muted);min-height:1.2em}
+    #formStatus.ok{color:var(--accent-soft)}
 
-    /* ==========================
-       FOOTER
-       ========================== */
-    footer{position:fixed;left:18px;right:18px;bottom:8px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:20px;padding:8px}
-
-    /* responsive tweaks */
-    @media (max-width:900px){
-      nav.mainNav a{font-size:18px}
-      .projectsNav{display:none}
-      .marqueeInner{font-size:22px}
-      .projCard img{height:180px}
+    /* ==========================================================
+       10. VISIONNEUSE D'IMAGES
+       ========================================================== */
+    .lightbox{
+      position:fixed;inset:0;z-index:8000;display:grid;place-items:center;
+      background:rgba(8,6,14,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;
     }
-    @media (max-width:600px){
-      .marquee{height:40px}
-      .marqueeInner{font-size:18px}
-      .page{padding:20px}
-      .card{padding:18px}
+    .lightbox.is-open{opacity:1;visibility:visible;transition:opacity .3s}
+    .lbStage{margin:0;width:100%;height:100%;display:grid;place-items:center;padding:60px 84px;overflow:hidden}
+    .lbImage{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;touch-action:none;user-select:none;-webkit-user-drag:none;
+      cursor:zoom-in;transition:transform .3s var(--ease)}
+    .lightbox.is-zoomed .lbImage{cursor:grab;transition:none}
+    .lbBtn{position:absolute;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;padding:0;
+      border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background .25s,border-color .25s}
+    .lbBtn:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+    .lbBtn svg{width:24px;height:24px}
+    .lbClose{top:18px;right:18px}
+    .lbPrev{left:18px;top:50%;margin-top:-27px}
+    .lbNext{right:18px;top:50%;margin-top:-27px}
+    .lbCount{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);margin:0;color:var(--muted)}
+    .lightbox.single .lbPrev,.lightbox.single .lbNext{display:none}
+
+    /* ==========================================================
+       11. RESPONSIVE
+       ========================================================== */
+    @media (max-width:860px){
+      .hero{grid-template-columns:1fr}
+      .journeyGrid{grid-template-columns:1fr}
+      .col{padding:0}
+      .col + .col{border-left:0;border-top:1px solid var(--line);margin-top:28px;padding-top:28px}
+      .skillGroup{grid-template-columns:1fr}
+      .projectsLayout{grid-template-columns:1fr}
+      .projectsNav{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+      .tab{flex:none;gap:8px}
+      .about{grid-template-columns:1fr}
+      .portrait{position:static;max-width:240px}
+      .row{grid-template-columns:1fr}
+      .pager{grid-template-columns:1fr}
+      .pager .next{text-align:left}
+      .lbStage{padding:64px 12px 72px}
+      .lbPrev,.lbNext{top:auto;bottom:14px;margin:0}
+      .lbPrev{left:calc(50% - 130px)}
+      .lbNext{right:calc(50% - 130px)}
     }
-
-    /* Assure que les sections s'empilent verticalement */
-main, main > * {
-  width: 100%;
-  display: block;
-}
-
-/* ===== TIMELINES ===== */
-.timelines-section {
-  margin-top: 40px;
-}
-
-.timelines-container {
-  display: flex;
-  justify-content: space-between;
-  gap: 40px;
-  position: relative;
-}
-
-.timeline-column {
-  position: relative;
-  width: 45%;
-}
-
-.timeline-title {
-  font-size: 2.2rem;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.timeline-line {
-  position: absolute;
-  left: 20px;
-  top: 110px;
-  width: 4px;
-  height: 0;
-  background-color: rgba(255, 255, 255, 0.4);
-  border-radius: 2px;
-  transition: height 1s ease-out;
-}
-
-.timeline-item {
-  position: relative;
-  margin: 40px 0;
-  padding-left: 50px;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: 0.6s ease-out;
-}
-
-.timeline-dot {
-  position: absolute;
-  left: 14px;
-  top: 5px;
-  width: 16px;
-  height: 16px;
-  background: white;
-  border-radius: 50%;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
-}
-
-.timeline-content h4 {
-  font-size: 1.6rem;
-  margin-bottom: 5px;
-}
-
-.timeline-content p {
-  font-size: 1.3rem;
-  opacity: 0.7;
-  margin-top: 5px;
-}
-
-/* Séparateur vertical */
-.vertical-divider {
-  width: 2px;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 2px;
-}
-
-/* ==========================
-   PAGES PROJETS INDIVIDUELS
-   ========================== */
-.projectPageInner {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-  padding: 18px 0;
-  justify-items: center;
-}
-
-.projectPageInner img {
-  width: 100%;
-  height: auto;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
-/* ==========================
-   LIGHTBOX (ZOOM IMAGE)
-   ========================== */
-.lightboxOverlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0,0,0,0.85);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 5000;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .25s ease;
-}
-
-.lightboxOverlay.active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.lightboxImage {
-  max-width: 90%;
-  max-height: 90%;
-  border-radius: 12px;
-  transition: transform .2s ease;
-  cursor: grab;
-}
-
-.lightboxClose {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  font-size: 42px;
-  font-weight: bold;
-  font-family: Arial, sans-serif;
-  color: white;
-  cursor: pointer;
-  z-index: 6000;
-  user-select: none;
-}
-
-/* Hover effet sur images dans projets */
-.projectPageInner img {
-  transition: transform .25s ease, box-shadow .25s ease;
-  cursor: pointer;
-}
-
-.projectPageInner img:hover {
-  transform: scale(1.04);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-}
-
-/* =========================================================
-   RESPONSIVE TABLETTE
-   ========================================================= */
-@media (max-width: 1024px){
-
-  header{
-    width:calc(100% - 20px);
-    top:12px;
-  }
-
-  nav.mainNav{
-    gap:12px;
-    padding:10px 14px;
-    flex-wrap:wrap;
-    justify-content:center;
-    backdrop-filter:blur(12px);
-    background:rgba(15,15,16,.65);
-  }
-
-  nav.mainNav a{
-    font-size:18px;
-    padding:8px 10px;
-  }
-
-  .marquee{
-    margin-top:110px;
-    height:42px;
-  }
-
-  .marqueeInner{
-    font-size:26px;
-  }
-
-  .page{
-    padding:24px;
-    height:auto;
-    min-height:calc(100vh - 140px);
-  }
-
-  .pageInner{
-    padding-right:0;
-  }
-
-  .card{
-    padding:22px;
-  }
-
-  h1.title{
-    font-size:34px;
-    line-height:1.1;
-  }
-
-  h2.section{
-    font-size:22px;
-  }
-
-  p.lead{
-    font-size:18px;
-    line-height:1.25;
-  }
-
-  /* HERO */
-  .hero{
-    flex-direction:column;
-    align-items:center !important;
-    text-align:center;
-  }
-
-  #userImage{
-    width:100% !important;
-    height:auto !important;
-    max-height:260px;
-  }
-
-  .heroText{
-    text-align:center !important;
-  }
-
-  /* TIMELINES */
-  .timelines-container{
-    flex-direction:column;
-    gap:30px;
-  }
-
-  .timeline-column{
-    width:100%;
-  }
-
-  .vertical-divider{
-    display:none;
-  }
-
-  .timeline-line{
-    left:14px;
-  }
-
-  .timeline-item{
-    padding-left:40px;
-  }
-
-  /* PROJECTS */
-  .projectsLayout{
-    flex-direction:column;
-  }
-
-  .projectsNav{
-    width:100%;
-    display:flex !important;
-    flex-direction:row;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:10px;
-  }
-
-  .gallery{
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  }
-
-  .projCard img{
-    height:180px;
-  }
-
-  /* PROJECT PAGE */
-  .projectPageInner{
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  }
-
-  /* FOOTER */
-  footer{
-    font-size:16px;
-    flex-direction:column;
-    gap:6px;
-    text-align:center;
-  }
-
-  /* SCROLLBAR */
-  .scrollbar{
-    right:6px;
-    width:12px;
-  }
-
-  .scrollbar .track{
-    width:6px;
-  }
-
-  .scrollbar .thumb{
-    height:60px;
-  }
-}
-
-/* =========================================================
-   RESPONSIVE MOBILE
-   ========================================================= */
-@media (max-width: 768px){
-
-  body{
-    overflow-x:hidden;
-  }
-
-  header{
-    top:8px;
-    width:calc(100% - 10px);
-  }
-
-  nav.mainNav{
-    width:100%;
-    border-radius:18px;
-    gap:6px;
-    padding:10px;
-  }
-
-  nav.mainNav a{
-    font-size:15px;
-    padding:6px 8px;
-  }
-
-  .marquee{
-    margin-top:130px;
-    height:34px;
-  }
-
-  .marqueeInner{
-    font-size:18px;
-    letter-spacing:1px;
-  }
-
-  main.viewer{
-    padding-top:10px;
-  }
-
-  .page{
-    padding:14px;
-    min-height:auto;
-  }
-
-  .card{
-    padding:16px;
-    border-radius:12px;
-  }
-
-  h1.title{
-    font-size:26px;
-  }
-
-  h2.section{
-    font-size:18px;
-  }
-
-  p.lead{
-    font-size:16px;
-    line-height:1.35;
-  }
-
-  /* HERO */
-  #userImage{
-    border-radius:10px;
-    max-height:180px;
-  }
-
-  .heroText{
-    min-width:100% !important;
-  }
-
-  /* BUTTONS */
-  .btn{
-    width:100%;
-    text-align:center;
-    font-size:18px;
-    padding:12px;
-  }
-
-  .btn.big{
-    width:100%;
-  }
-
-  /* SKILLS */
-  .skillsGrid{
-    grid-template-columns:1fr;
-  }
-
-  .skill{
-    padding:12px;
-  }
-
-  .skill .label{
-    font-size:18px;
-  }
-
-  /* PROJECTS */
-  .projectsNav{
-    justify-content:flex-start;
-    overflow-x:auto;
-    flex-wrap:nowrap;
-    padding-bottom:8px;
-  }
-
-  .projectsNav::-webkit-scrollbar{
-    display:none;
-  }
-
-  .projectsNav a{
-    white-space:nowrap;
-    font-size:16px;
-    padding:8px 12px;
-    background:rgba(255,255,255,0.03);
-  }
-
-  .gallery{
-    grid-template-columns:1fr;
-    gap:14px;
-  }
-
-  .projCard{
-    max-width:100%;
-  }
-
-  .projCard img{
-    height:220px;
-  }
-
-  /* PROJECT DETAIL */
-  .projectPageInner{
-    grid-template-columns:1fr;
-    gap:14px;
-  }
-
-  /* ABOUT IMAGE */
-  #page-3 img{
-    width:120px !important;
-    height:120px !important;
-  }
-
-  /* FORM */
-  form.contact{
-    gap:12px;
-  }
-
-  input[type=text],
-  input[type=email],
-  textarea{
-    font-size:16px;
-    padding:12px;
-  }
-
-  textarea{
-    min-height:140px;
-  }
-
-  /* TIMELINE */
-  .timeline-title{
-    font-size:1.6rem;
-  }
-
-  .timeline-content h4{
-    font-size:1.2rem;
-  }
-
-  .timeline-content p{
-    font-size:1rem;
-  }
-
-  .timeline-dot{
-    width:12px;
-    height:12px;
-    left:16px;
-  }
-
-  .timeline-line{
-    left:20px;
-    width:2px;
-  }
-
-  .timeline-item{
-    margin:28px 0;
-    padding-left:44px;
-  }
-
-  /* LIGHTBOX */
-  .lightboxImage{
-    max-width:95%;
-    max-height:75%;
-  }
-
-  .lightboxClose{
-    top:10px;
-    right:16px;
-    font-size:34px;
-  }
-
-  #prevImg,
-  #nextImg{
-    font-size:28px !important;
-  }
-
-  /* FOOTER */
-  footer{
-    position:relative;
-    margin-top:20px;
-    padding-bottom:20px;
-    font-size:14px;
-  }
-
-  /* CURSOR */
-  .cursor{
-    display:none;
-  }
-
-  /* SCROLLBAR */
-  .scrollbar{
-    display:none;
-  }
-}
-
-/* =========================================================
-   PETITS SMARTPHONES
-   ========================================================= */
-@media (max-width: 480px){
-
-  nav.mainNav a{
-    font-size:13px;
-    padding:5px 6px;
-  }
-
-  h1.title{
-    font-size:22px;
-  }
-
-  p.lead{
-    font-size:15px;
-  }
-
-  .projCard img{
-    height:180px;
-  }
-
-  .marquee{
-    margin-top:120px;
-  }
-
-  .marqueeInner{
-    font-size:15px;
-  }
-
-  .btn{
-    font-size:16px;
-  }
-
-  .timeline-title{
-    font-size:1.4rem;
-  }
-}
-
-
-
+    @media (max-width:520px){
+      .masonry{columns:1}
+      footer{font-size:20px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+      .marqueeTrack{animation:none}
+    }
   </style>
 </head>
 <body>
+  <div class="bg" id="bg" aria-hidden="true"></div>
+
   <div class="app">
 
-    <!-- HEADER / NAVIGATION PRINCIPALE -->
-    <header>
-      <nav class="mainNav" id="mainNav">
-        <a data-page="0" class="active">ACCUEIL</a>
-        <a data-page="1">COMPETENCES</a>
-        <a data-page="2">PROJETS</a>
-        <a data-page="3">A PROPOS</a>
-        <a data-page="4">CONTACT</a>
+    <!-- NAVIGATION -->
+    <header class="topbar">
+      <nav class="nav" id="mainNav" aria-label="Navigation principale">
+        <span class="navPill" id="navPill" aria-hidden="true"></span>
+        <a href="#accueil" data-route="accueil">Accueil</a>
+        <a href="#competences" data-route="competences">Compétences</a>
+        <a href="#projets" data-route="projets">Projets</a>
+        <a href="#a-propos" data-route="a-propos">À propos</a>
+        <a href="#contact" data-route="contact">Contact</a>
       </nav>
     </header>
 
-    <!-- MARQUEE (gros titre défilant) -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marqueeInner">Dylan Lehmann — Portfolio — Dylan Lehmann — Portfolio — Dylan Lehmann — Portfolio - Dylan Lehmann — Portfolio — Dylan Lehmann — Portfolio — Dylan Lehmann — Portfolio - Dylan Lehmann — Portfolio — Dylan Lehmann — Portfolio — Dylan Lehmann — Portfolio</div>
-    </div>
+    <!-- BANDEAU DÉFILANT (rempli par le JS) -->
+    <div class="marquee" aria-hidden="true"><div class="marqueeTrack" id="marqueeTrack"></div></div>
 
-    <!-- VIEWER (carousel horizontal) -->
-    <main class="viewer">
-      <div class="pages" id="pages" style="transform:translateX(0)">
+    <!-- CARROUSEL DE PAGES -->
+    <main class="viewer" id="viewer">
+      <div class="pages" id="pages">
 
-        <!-- PAGE 0: ACCUEIL -->
-        <section class="page" id="page-0" aria-label="Accueil">
+        <!-- ACCUEIL -->
+        <section class="page" data-route="accueil" aria-label="Accueil">
           <div class="pageInner">
-            <div class="card">
-              <!-- Hero: image + texte centrés, texte aligné à gauche pour "nom plus vers la gauche" -->
-              <div class="hero" style="display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap">
-                <img id="userImage" src="IMG/Pattern.svg" alt="Photo" style="width:1160px;height:220px;object-fit:cover;border-radius:12px;margin-bottom:0;display:block;flex:0 0 auto">
-                <div class="heroText" style="flex:1 1 360px;min-width:260px;text-align:left">
-                  <h1 class="title" style="margin-top:0">Bienvenue sur mon portfolio !</h1>
-                  <p class="lead" style="margin-top:8px">Bonjour, je suis Dylan Lehmann.
-                  J’ai 24 ans et je vis à Sion et je suis interactive media designer CFC de formation. Passionné par le design interactif, je me spécialise dans la création d’expériences numériques engageantes et intuitives. Mon objectif est de transformer des idées en interfaces fluides et esthétiques, en combinant créativité, technique et sens de l’utilisateur.</p>
-                  <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
-                    <a href="PDF/Curriculum_Vitae_IMD_Dylan_Lehmann.pdf" download class="btn">Télécharger mon CV</a>
-                    <button class="btn" id="toProjects">Voir mes projets</button>
-                  </div>
+            <div class="hero">
+              <h1 class="heroTitle">
+                <span class="line" style="--n:0"><span>Bienvenue</span></span>
+                <span class="line" style="--n:1"><span>sur mon</span></span>
+                <span class="line" style="--n:2"><span>portfolio&nbsp;!</span></span>
+              </h1>
+              <div class="heroSide">
+                <p class="lead">Bonjour, je suis Dylan Lehmann. J’ai 25 ans, je vis à Sion et je suis interactive media designer CFC de formation et actuellement en maturité professionnelle en arts visuels et appliqués. Passionné par le design interactif, je crée des expériences numériques engageantes et intuitives : des interfaces fluides et esthétiques, entre créativité, technique et sens de l’utilisateur.</p>
+                <div class="actions">
+                  <a class="btn" href="#projets">Voir mes projets</a>
+                  <a class="btn ghost" href="PDF/Curriculum_Vitae_IMD_Dylan_Lehmann.pdf" download>Télécharger mon CV</a>
                 </div>
               </div>
+              <img class="heroBanner" src="IMG/Pattern.svg" alt="" />
             </div>
-            <section class="card timelines-section fade-in">
-  <h1 class="title" style="margin-top:0">Mon parcours</h1>
 
-  <div class="timelines-container">
-    <!-- Timeline Diplômes -->
-    <div class="timeline-column">
-      <h3 class="timeline-title">Formations</h3>
-      <div class="timeline-line"></div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Maturité professionnelle arts visuels post-CFC - Sierre </h4>
-          <p>À partir d'août 2026</p>
-        </div>
-      </div>
-     
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>CFC d'interactive media designer - Sion </h4>
-          <p>2021-2025</p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Cycle d'orientation - Leytron</h4>
-          <p>2014-2017</p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Ecoles primaires - Saillon</h4>
-          <p>2006-2014</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="vertical-divider"></div>
-
-    <!-- Timeline Expériences -->
-
-    <div class="timeline-column">
-      <h3 class="timeline-title">Expériences</h3>
-      <div class="timeline-line"></div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Responsable Marketing - Sion</h4>
-        <p>Depuis 2026</p>
-        
-        </div>
-      </div>
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Stagiaire graphiste/webdesigner - Vétroz</h4>
-          <p>2026</p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Graphic designer freelance - Sion</h4>
-          <p>2022 - 2026</p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Stagiaire interactive media designer - Sion</h4>
-          <p>2021</p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Stagiaire médiamaticien - Sion</h4>
-          <p>2020 - 2021</p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Stagiaire polydesigner 3D - Martigny</h4>
-          <p>2018</p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <span class="timeline-dot"></span>
-        <div class="timeline-content">
-          <h4>Stagiaire réalisateur publicitaire - Martigny</h4>
-          <p>2018</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-          </div>
-       </section>
-
-
-
-        <!-- PAGE 1: COMPETENCES -->
-        <section class="page" id="page-1" aria-label="Compétences">
-          <div class="pageInner" id="skillsInner">
-            <div class="card">
-              <h1 class="title">Mes compétences</h1>
-              <p class="lead">Vous vous situer dans la section qui dénombre mes principales compétences sous forme de barres de progression.</p>
-
-              <h2 class="section">SoftSkills</h2>
-              <div class="skillsGrid" id="softskills">
-                <!-- ordered descending -->
-                <div class="skill" data-percent="98"><div class="label">Souriant </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="90"><div class="label">Chaleureux </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="87"><div class="label">Persévérant </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="85"><div class="label">Dynamique </div><div class="track"><div class="fill"></div></div></div>
-              </div>
-
-              <h2 class="section" style="margin-top:20px">HardSkills</h2>
-              <div class="skillsGrid" id="hardskills">
-                <div class="skill" data-percent="88"><div class="label">Design graphique </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="79"><div class="label">Photo / Vidéo </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="76"><div class="label">Marketing </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="73"><div class="label">Motion design </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="67"><div class="label">Développement Frontend (HTML, CSS, JS) </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="73"><div class="label">Webdesign (CMS, Figma) </div><div class="track"><div class="fill"></div></div></div>
-              </div>
-
-              <h2 class="section" style="margin-top:20px">Langues</h2>
-              <div class="skillsGrid" id="languages">
-                <div class="skill" data-percent="100"><div class="label">Français </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="77"><div class="label">Anglais </div><div class="track"><div class="fill"></div></div></div>
-                <div class="skill" data-percent="58"><div class="label">Allemand </div><div class="track"><div class="fill"></div></div></div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-
-
-        <!-- PAGE 2: PROJETS (avec sous-navigation à gauche) -->
-        <section class="page" id="page-2" aria-label="Projets">
-          <div class="pageInner">
-            <div class="card projectsLayout">
-              <nav class="projectsNav" id="projectsNav">
-                <a href="#" data-tab="design" class="active">Design graphique</a>
-                <a href="#" data-tab="photo">Photographie</a>
-                <a href="#" data-tab="video">Vidéo</a>
-                <a href="#" data-tab="web">Web/App</a>
-              </nav>
-
-              <div style="flex:1">
-                <h1 class="title">Quelques projets</h1>
-                <p class="lead">Voici une liste non-exhaustive de projets que j'ai réalisé pour que vous puissiez en juger par vous-même de la qualité du travail que je suis en mesure de fournir.</p>
-                <div id="projectsContent">
-
-                  <!-- DESIGN GALLERY -->
-                  <div class="gallery tab" data-tab="design">
-                    <div class="projCard" data-proj="Design_01"><img src="IMG/design-1d.jpg" alt="Design 1"><div class="label">Flyer — Underground Connexion Records</div></div>
-                    <div class="projCard" data-proj="Design_02"><img src="IMG/design-2b.jpg" alt="Design 2"><div class="label">Logo — SpaceHunter</div></div>
-                    <div class="projCard" data-proj="Design_03"><img src="IMG/design-3.jpg" alt="Design 3"><div class="label">Cover — Asylum</div></div>
-                    <div class="projCard" data-proj="Design_04"><img src="IMG/design-4.jpg" alt="Design 4"><div class="label">Cover — Les fleurs du mal</div></div>
-                  </div>
-
-                  <!-- PHOTO GALLERY -->
-                  <div class="gallery tab" data-tab="photo" style="display:none">
-                    <div class="projCard" data-proj="Photo_01"><img src="IMG/photo-1b.jpg" alt="Photo 1"><div class="label">Portrait — Clair obscur/superposition glitch</div></div>
-                    
-                  </div>
-
-                  <!-- VIDEO GALLERY -->
-                  <div class="gallery tab" data-tab="video" style="display:none">
-                    <div class="projCard" data-proj="Video_01"><img src="IMG/video-1.jpg" alt="Video 1"><div class="label">After movie — Underground Connexion Records</div></div>
-                  </div>
-
-                  <!-- WEB GALLERY -->
-                  <div class="gallery tab" data-tab="web" style="display:none">
-                    <div class="projCard" data-proj="Web_01"><img src="IMG/web-1.jpg" alt="Web 1"><div class="label">Application mobile — Re'Art</div></div>
-                    <div class="projCard" data-proj="Web_02"><img src="IMG/web-2.jpg" alt="Web 2"><div class="label">Site web — SpaceHunter</div></div>
-                  </div>
-
+            <section class="journey" aria-labelledby="journeyTitle">
+              <h2 class="section" id="journeyTitle">Mon parcours</h2>
+              <div class="journeyGrid">
+                <div class="col">
+                  <h3>Formations</h3>
+                  <ol class="timeline">
+                    <li style="--i:0"><h4>Maturité professionnelle en arts, Sierre</h4><time>Depuis 2026 </time></li>
+                    <li style="--i:0"><h4>CFC d’interactive media designer, Sion</h4><time>2021 - 2025</time></li>
+                    <li style="--i:1"><h4>Cycle d’orientation, Leytron</h4><time>2014 - 2017</time></li>
+                    <li style="--i:2"><h4>Écoles primaires, Saillon</h4><time>2006 - 2014</time></li>
+                  </ol>
+                </div>
+                <div class="col">
+                  <h3>Expériences</h3>
+                  <ol class="timeline">
+                    <li style="--i:0"><h4>Responsable marketing, À distance</h4><time>2026</time></li>
+                    <li style="--i:0"><h4>Stagiaire graphiste, Vétroz</h4><time>2026</time></li>
+                    <li style="--i:1"><h4>Stagiaire Interactive media designer, Sion</h4><time>2021</time></li>
+                    <li style="--i:2"><h4>Stagiaire Médiamaticien, Sion</h4><time>2020 - 2021</time></li>
+                    <li style="--i:3"><h4>Stagiaire Polydesigner 3D, Martigny</h4><time>2018</time></li>
+                    <li style="--i:4"><h4>Stagiaire Réalisateur publicitaire, Martigny</h4><time>2018</time></li>
+                  </ol>
                 </div>
               </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- COMPÉTENCES -->
+        <section class="page" data-route="competences" aria-label="Compétences">
+          <div class="pageInner">
+            <h1 class="title">Mes compétences</h1>
+            <p class="lead">Voici mes principales compétences, présentées sous forme de barres de progression.</p>
+
+            <div class="skillGroup">
+              <h2 class="section">Soft skills</h2>
+              <ul class="skillList">
+                <li class="skill" data-p="98"><span class="skillName">Souriant</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="90"><span class="skillName">Chaleureux</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="87"><span class="skillName">Persévérant</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="85"><span class="skillName">Dynamique</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+              </ul>
+            </div>
+
+            <div class="skillGroup">
+              <h2 class="section">Hard skills</h2>
+              <ul class="skillList">
+                <li class="skill" data-p="88"><span class="skillName">Design graphique</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="79"><span class="skillName">Photo / Vidéo</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="76"><span class="skillName">Marketing</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="73"><span class="skillName">Motion design</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="67"><span class="skillName">Développement front-end (HTML, CSS, JS)</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+              </ul>
+            </div>
+
+            <div class="skillGroup">
+              <h2 class="section">Langues</h2>
+              <ul class="skillList">
+                <li class="skill" data-p="100"><span class="skillName">Français</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="77"><span class="skillName">Anglais</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+                <li class="skill" data-p="58"><span class="skillName">Allemand</span><span class="skillVal">0%</span><span class="skillBar"><i></i></span></li>
+              </ul>
             </div>
           </div>
         </section>
 
-                <!-- PAGE 3: A PROPOS -->
-        <section class="page" id="page-3" aria-label="A propos">
+        <!-- PROJETS (liste) : cartes et onglets générés depuis PROJECTS dans le script -->
+        <section class="page" data-route="projets" aria-label="Projets">
           <div class="pageInner">
-            <div class="card">
-              <img src="IMG/dylan_portrait.jpg" alt="Portrait" style="width:160px;height:160px;object-fit:cover;border-radius:12px;margin-bottom:18px;display:block">
-              <h1 class="title">À propos de moi :</h1>
-              <p class="lead">Bonjour, je suis Dylan Lehmann.
-                              J’ai 24 ans et je vis à Sion. Depuis toujours, je suis attiré par ce qui est créatif et artistique. En grandissant, j’ai exploré différents univers comme la musique, les échecs, le parkour et plus tard les arts martiaux, qui m’ont appris la discipline, la précision et la maîtrise de soi. C’est d’ailleurs grâce à ces disciplines que j’ai découvert la vidéo et le montage : je filmais mes sessions, je créais mes propres clips, et j’ai commencé à développer un véritable regard sur la narration visuelle et le mouvement.
-                              J’ai effectué mon apprentissage d’Interactive Media Designer de 2021 à 2025, et c’est lors d’un stage que j’ai découvert le design graphique, ce qui a été un véritable déclic. J’ai immédiatement compris que c’était un domaine qui me correspondait profondément : un espace où je pouvais combiner créativité, esthétique, storytelling visuel et intention. Depuis, même si je touche à plusieurs disciplines du design interactif, j’ai une réelle préférence pour le graphisme, sa capacité à structurer un message et à susciter une émotion dès le premier regard.
-                              Aujourd’hui, je me spécialise dans la création d’expériences numériques engageantes, intuitives et visuellement cohérentes. Mon objectif est de transformer des idées en interfaces fluides, modernes et esthétiques, en réunissant technique, créativité et sens de l’utilisateur.
-                              Curieux et toujours à l’affût des nouvelles tendances, j’aime explorer les possibilités du web, du mobile et du design d’interaction. Chaque projet est pour moi une opportunité de raconter une histoire visuelle unique et de créer un impact positif.
-                              Bienvenue dans mon univers créatif. Ici, je partage mon travail, mes inspirations et ma vision du design.</p>
-              <div style="margin-top:18px"><button class="btn" id="contactFromAbout">Me contacter</button></div>
+            <h1 class="title">Quelques projets</h1>
+            <p class="lead">Voici une liste non exhaustive de projets que j’ai réalisés, pour que vous puissiez juger par vous-même de la qualité du travail que je suis en mesure de fournir.</p>
+            <div class="projectsLayout">
+              <div class="projectsNav" id="projectsTabs" role="tablist" aria-label="Catégories de projets"></div>
+              <div class="gallery" id="projectsGallery" role="tabpanel"></div>
             </div>
           </div>
         </section>
 
-        <!-- PAGE 4: CONTACT -->
-        <section class="page" id="page-4" aria-label="Contact">
+        <!-- À PROPOS -->
+        <section class="page" data-route="a-propos" aria-label="À propos">
           <div class="pageInner">
-            <div class="card">
-              <h1 class="title">Pour me contacter, c'est ici</h1>
-              <p class="lead">Remplis le formulaire ci-dessous pour m'envoyer un message. Je ferai de mon mieux pour te répondre au plus vite.</p>
+            <div class="about">
+              <img class="portrait" src="IMG/dylan_portrait.jpg" alt="Portrait de Dylan Lehmann" />
+              <div class="aboutText">
+                <h1 class="title">À propos de moi</h1>
+                <p>Bonjour, je suis Dylan Lehmann. J’ai 25 ans et je vis à Sion. Depuis toujours, je suis attiré par ce qui est créatif et artistique. En grandissant, j’ai exploré différents univers comme la musique, les échecs, le parkour et plus tard les arts martiaux, qui m’ont appris la discipline, la précision et la maîtrise de soi. C’est d’ailleurs grâce à ces disciplines que j’ai découvert la vidéo et le montage : je filmais mes sessions, je créais mes propres clips, et j’ai commencé à développer un véritable regard sur la narration visuelle et le mouvement.</p>
+                <p>J’ai effectué mon apprentissage d’Interactive Media Designer de 2021 à 2025, et c’est lors d’un stage que j’ai découvert le design graphique, ce qui a été un véritable déclic. J’ai immédiatement compris que c’était un domaine qui me correspondait profondément : un espace où je pouvais combiner créativité, esthétique, storytelling visuel et intention. Depuis, même si je touche à plusieurs disciplines du design interactif, j’ai une réelle préférence pour le graphisme, sa capacité à structurer un message et à susciter une émotion dès le premier regard.</p>
+                <p>Aujourd’hui, j'effectue ma maturité professionnelle en vue de poursuivre des études supérieures en design graphique et dans le même temps, je me spécialise dans la création d’expériences numériques engageantes, intuitives et visuellement cohérentes.</p>
+                <p>Curieux et toujours à l’affût des nouvelles tendances, j’aime explorer les possibilités du web, du mobile et du design d’interaction. Chaque projet est pour moi une opportunité de raconter une histoire visuelle unique et de créer un impact positif.</p>
+                <p class="aboutClose">Bienvenue dans mon univers créatif.</p>
+                <p>Ici, je partage mon travail, mes inspirations et ma vision du design.</p>
+                <div class="actions"><a class="btn" href="#contact">Me contacter</a></div>
+              </div>
+            </div>
+          </div>
+        </section>
 
+        <!-- CONTACT -->
+        <section class="page" data-route="contact" aria-label="Contact">
+          <div class="pageInner">
+            <h1 class="title">Pour me contacter, c’est ici</h1>
+            <p class="lead">Remplis le formulaire ci-dessous pour m’envoyer un message. Je ferai de mon mieux pour te répondre au plus vite.</p>
+            <div class="contactCard">
               <form class="contact" id="contactForm" novalidate>
-                <div>
-                  <input type="text" id="prenom" name="prenom" placeholder="Prénom *" required>
-                  <div class="error" id="err-prenom" style="display:none">Ce champ est requis.</div>
+                <div class="row">
+                  <div class="field">
+                    <label class="sr-only" for="prenom">Prénom</label>
+                    <input type="text" id="prenom" name="prenom" placeholder="Prénom *" autocomplete="given-name" required>
+                    <div class="error" id="err-prenom" hidden>Ce champ est requis.</div>
+                  </div>
+                  <div class="field">
+                    <label class="sr-only" for="nom">Nom</label>
+                    <input type="text" id="nom" name="nom" placeholder="Nom *" autocomplete="family-name" required>
+                    <div class="error" id="err-nom" hidden>Ce champ est requis.</div>
+                  </div>
                 </div>
-                <div>
-                  <input type="text" id="nom" name="nom" placeholder="Nom *" required>
-                  <div class="error" id="err-nom" style="display:none">Ce champ est requis.</div>
+                <div class="field">
+                  <label class="sr-only" for="email">Email</label>
+                  <input type="email" id="email" name="email" placeholder="Email *" autocomplete="email" required>
+                  <div class="error" id="err-email" hidden>Email invalide ou manquant.</div>
                 </div>
-                <div>
-                  <input type="email" id="email" name="email" placeholder="Email *" required>
-                  <div class="error" id="err-email" style="display:none">Email invalide ou manquant.</div>
-                </div>
-                <div>
+                <div class="field">
+                  <label class="sr-only" for="message">Message</label>
                   <textarea id="message" name="message" placeholder="Message *" required></textarea>
-                  <div class="error" id="err-message" style="display:none">Ce champ est requis.</div>
+                  <div class="error" id="err-message" hidden>Ce champ est requis.</div>
                 </div>
-                <div>
-                  <button class="btn" id="sendBtn" type="submit">Soumettre</button>
-                </div>
-                <div id="formStatus" style="margin-top:8px;color:var(--muted)"></div>
+                <div class="actions"><button class="btn" type="submit">Envoyer le message</button></div>
+                <div id="formStatus" role="status" aria-live="polite"></div>
               </form>
-
             </div>
           </div>
         </section>
 
-        <!-- ==========================
-     PAGES INDIVIDUELLES DES PROJETS
-     ========================== -->
-
-<!-- DESIGN GRAPHIQUE 1 -->
-<section class="page" id="project-Design_01" aria-label="Design 01">
-
-   <div class="pageInner">
-
-      <!-- Titre et description (n’impactent pas la grille) -->
-      <h1 class="title">Flyer — Underground Connexion Records</h1>
-      <p class="lead">Série de visuels promotionnels réalisés pour le label Underground Connexion Records dan s le cadre des after foire du Valais organisé par le collectif.</p>
-      
-      <!-- Wrapper pour neutraliser le flex -->
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            <img src="IMG/design-1.jpg" alt="Flyer — Underground Connexion Records">
-            <img src="IMG/design-1b.jpg" alt="Flyer — Underground Connexion Records">
-            <img src="IMG/design-1c.jpg" alt="Flyer — Underground Connexion Records">
-            <img src="IMG/design-1d.jpg" alt="Flyer — Underground Connexion Records">
-            <img src="IMG/design-1e.jpg" alt="Flyer — Underground Connexion Records">
-            <img src="IMG/design-1f.jpg" alt="Flyer — Underground Connexion Records">
-         </div>
-      </div>
-    </div>
-</section>
-
-
-<!-- DESIGN GRAPHIQUE 2 -->
-<section class="page" id="project-Design_02" aria-label="Design 02">
-   <div class="pageInner">
-
-      <h1 class="title">Logo — SpaceHunter</h1>
-      <p class="lead">Création du logo officiel du projet SpaceHunter.</p>
-
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            
-            <img src="IMG/design-2b.jpg" alt="Logo — SpaceHunter">
-            <img src="IMG/design-2c.jpg" alt="Logo — SpaceHunter">
-            <img src="IMG/design-2d.jpg" alt="Logo — SpaceHunter">
-            <img src="IMG/design-2e.jpg" alt="Logo — SpaceHunter">
-            <img src="IMG/design-2f.jpg" alt="Logo — SpaceHunter">
-         </div>
+        <!-- Les pages de projets individuelles sont ajoutées ici par le script -->
       </div>
 
-   </div>
-</section>
-
-
-<!-- DESIGN GRAPHIQUE 3 -->
-<section class="page" id="project-Design_03" aria-label="Design 03">
-   <div class="pageInner">
-
-      <h1 class="title">Cover — Asylum</h1>
-      <p class="lead">Pochette d'album réalisée pour le projet musical orienté deathcore nommé « Asylum ».</p>
-
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            <img src="IMG/design-3.jpg" alt="Cover — Asylum">
-            <img src="IMG/design-3b.jpg" alt="Cover — Asylum">
-            <img src="IMG/design-3c.jpg" alt="Cover — Asylum">
-            <img src="IMG/design-3d.jpg" alt="Cover — Asylum">
-            <img src="IMG/design-3e.jpg" alt="Cover — Asylum">
-            <img src="IMG/design-3f.jpg" alt="Cover — Asylum">
-         </div>
-      </div>
-
-   </div>
-</section>
-
-<!-- DESIGN GRAPHIQUE 4 -->
-<section class="page" id="project-Design_04" aria-label="Design 04">
-   <div class="pageInner">
-
-      <h1 class="title">Cover — Les fleurs du mal</h1>
-      <p class="lead">Projet consistant à réaliser la couverture et la mise en page du livre de poème "Les fleurs du mal" de Charle Baudelaire.</p>
-
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            <img src="IMG/design-4.jpg" alt="Cover — Les fleurs du mal">
-            <img src="IMG/design-4b.jpg" alt="Cover — Les fleurs du mal">
-            <img src="IMG/design-4c.jpg" alt="Cover — Les fleurs du mal">
-            <img src="IMG/design-4d.jpg" alt="Cover — Les fleurs du mal">
-            <img src="IMG/design-4e.jpg" alt="Cover — Les fleurs du mal">
-            <img src="IMG/design-4f.jpg" alt="Cover — Les fleurs du mal">
-         </div>
-      </div>
-
-   </div>
-</section>
-
-
-<!-- PHOTOGRAPHIE 1 -->
-<section class="page" id="project-Photo_01" aria-label="Photo 01">
-   <div class="pageInner">
-
-      <h1 class="title">Portrait — Clair-obscur/glitch</h1>
-      <p class="lead">Portrait en clair-obscur avec des superpositions avec effet "glitch".</p>
-
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            
-            <img src="IMG/photo-1b.jpg" alt="Portrait — Clair obscur / glitch">
-            <img src="IMG/photo-1c.jpg" alt="Portrait — Clair obscur / glitch">
-            <img src="IMG/photo-1d.jpg" alt="Portrait — Clair obscur / glitch">
-            <img src="IMG/photo-1e.jpg" alt="Portrait — Clair obscur / glitch">
-            <img src="IMG/photo-1f.jpg" alt="Portrait — Clair obscur / glitch">
-         </div>
-      </div>
-
-   </div>
-</section>
-
-<!-- VIDÉO 1 -->
-<section class="page" id="project-Video_01" aria-label="Vidéo 01">
-   <div class="pageInner">
-
-      <h1 class="title">After movie — Underground Connexion Records</h1>
-      <p class="lead">Montage vidéo réalisé dans le cadre de l'after movie d'une soirée sur le thème de l'orgeuil organisée par le collectif de musique techno Valaisan Underground Connexion Records.</p>
-
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            <video controls width="100%" style="border-radius:8px">
-               <source src="VIDS/video-1.mp4" type="video/mp4">
-               
-            </video>
-         </div>
-      </div>
-
-   </div>
-</section>
-
-
-<!-- WEB / APP 1 -->
-<section class="page" id="project-Web_01" aria-label="Web/App 01">
-   <div class="pageInner">
-
-      <h1 class="title">Application mobile — Re'Art</h1>
-      <p class="lead">Prototype d'application mobile orientée récupération et recyclage par le prisme de l'art.</p>
-
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            <img src="IMG/web-1.jpg" alt="Application mobile — Re'Art">
-            <img src="IMG/web-1b.jpg" alt="Application mobile — Re'Art">
-            <img src="IMG/web-1c.jpg" alt="Application mobile — Re'Art">
-            <img src="IMG/web-1d.jpg" alt="Application mobile — Re'Art">
-            <img src="IMG/web-1e.jpg" alt="Application mobile — Re'Art">
-            <img src="IMG/web-1f.jpg" alt="Application mobile — Re'Art">
-            <img src="IMG/web-1g.jpg" alt="Application mobile — Re'Art">
-            <img src="IMG/web-1h.jpg" alt="Application mobile — Re'Art">
-         </div>
-      </div>
-
-   </div>
-</section>
-
-
-<!-- WEB / APP 2 -->
-<section class="page" id="project-Web_02" aria-label="Web/App 02">
-   <div class="pageInner">
-
-      <h1 class="title">Site web— SpaceHunter</h1>
-      <p class="lead">Site web réalisé pour SpaceHunter dans le but de partager la connaissance et la passion du cosmos.</p>
-
-      <div class="galleryWrapper">
-         <div class="projectPageInner">
-            <img src="IMG/web-2.jpg" alt="Site web — SpaceHunter">
-            <img src="IMG/web-2b.jpg" alt="Site web — SpaceHunter">
-            <img src="IMG/web-2c.jpg" alt="Site web — SpaceHunter">
-            <img src="IMG/web-2d.jpg" alt="Site web — SpaceHunter">
-         </div>
-      </div>
-
-   </div>
-</section>
-  </div>
+      <div class="scrollbar" id="scrollbar" aria-hidden="true"><div class="track"><div class="thumb" id="thumb"></div></div></div>
     </main>
 
-    <!-- CURSOR -->
-    <div class="cursor" id="cursor"></div>
+    <footer>
+      <div>Dylan Lehmann — Portfolio © 2026</div>
+      <a aria-label="LinkedIn de Dylan Lehmann" href="https://www.linkedin.com/in/dylan-lehmann-709825398/" target="_blank" rel="noopener noreferrer">
+        <img src="icons/LinkdIn.svg" width="24" height="24" alt="">
+      </a>
+    </footer>
+  </div>
 
-    <!-- RIGHT SCROLLBAR (controls vertical scroll inside the visible page) -->
-    <div class="scrollbar" id="scrollbar" aria-hidden="true">
-      <div class="track"><div class="thumb" id="thumb"></div></div>
-    </div>
+  <!-- CURSEUR -->
+  <div class="cursorDot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursorRing" id="cursorRing" aria-hidden="true"><span id="cursorText"></span></div>
 
-<!-- FOOTER -->
-<footer>
-  <div>Dylan Lehmann — Portfolio © 2026</div>
-
-</footer>
+  <!-- VISIONNEUSE D'IMAGES -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse d’images" inert>
+    <button class="lbBtn lbClose" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="lbBtn lbPrev" type="button" aria-label="Image précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <figure class="lbStage"><img class="lbImage" id="lbImg" src="" alt=""></figure>
+    <button class="lbBtn lbNext" type="button" aria-label="Image suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <p class="lbCount" id="lbCount" aria-live="polite"></p>
   </div>
 
   <script>
-    /* ======================================================
-       STRUCTURE / SELECTEURS (noms clairs pour modifications)
-       ====================================================== */
-    const navLinks = document.querySelectorAll('nav.mainNav a');
-    const pagesEl = document.getElementById('pages');
-    const pages = document.querySelectorAll('.page');
-    const cursor = document.getElementById('cursor');
-    const thumb = document.getElementById('thumb');
-    const scrollbarTrack = document.querySelector('.scrollbar .track');
-
-    let currentIndex = 0;
-    const totalPages = pages.length;
-
-    /* ------------------ NAVIGATION: goTo(pageIndex) ------------------ */
-    function goTo(index){
-      index = Math.max(0, Math.min(totalPages - 1, index));
-      currentIndex = index;
-      pagesEl.style.transform = `translateX(${ -index * 100 }vw)`;
-      navLinks.forEach(a=>a.classList.toggle('active', Number(a.dataset.page)===index));
-      // update scrollbar thumb for the new page
-      // small timeout so pageInner layout settles
-      setTimeout(updateThumbFromScroll, 60);
-    }
-
-    navLinks.forEach(a=>a.addEventListener('click', ()=>goTo(Number(a.dataset.page))));
-
-    // 'Voir mes projets' button -> page 2
-    document.getElementById('toProjects').addEventListener('click', ()=>goTo(2));
-    // 'Me contacter' button -> page 4
-    document.getElementById('contactFromAbout').addEventListener('click', ()=>goTo(4));
-
-    /* ------------------ CURSOR BEHAVIOUR ------------------ */
-    document.addEventListener('mousemove', e=>{ cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
-    function setCursorBig(state){ cursor.classList.toggle('big', !!state); }
-    document.addEventListener('mouseover', e=>{ const target = e.target.closest('a,button,input,textarea,select,[role=button]'); setCursorBig(!!target); });
+  (() => {
+    'use strict';
 
     /* ======================================================
-       RIGHT SCROLLBAR LOGIC: this scrollbar scrolls INSIDE the current page
-       - Each page has a .pageInner with overflow:auto
-       - Thumb position maps to scrollTop of that .pageInner
+       DONNÉES : pour ajouter un projet, ajoute un objet ici.
+       La carte, la page dédiée et la visionneuse sont créées
+       automatiquement (plus de doublons à maintenir en HTML).
        ====================================================== */
-    function currentInner(){ return pages[currentIndex].querySelector('.pageInner'); }
+    const CATS = [
+      { id: 'design', label: 'Design graphique' },
+      { id: 'photo',  label: 'Photographie' },
+      { id: 'video',  label: 'Vidéo' },
+      { id: 'web',    label: 'Web / App' }
+    ];
+    // seq('design-1', ['', 'b', 'c']) -> IMG/design-1.jpg, IMG/design-1b.jpg, IMG/design-1c.jpg
+    const seq = (base, suffixes) => suffixes.map(s => `IMG/${base}${s}.jpg`);
 
-    // on drag of thumb, scroll current inner
-    let dragging = false;
-    thumb.addEventListener('pointerdown', e=>{ dragging=true; thumb.setPointerCapture(e.pointerId); });
-    document.addEventListener('pointerup', e=>{ dragging=false; try{ thumb.releasePointerCapture(e.pointerId); }catch(e){} });
-    document.addEventListener('pointermove', e=>{
-      if(!dragging) return;
-      const trackRect = scrollbarTrack.getBoundingClientRect();
-      const y = Math.min(Math.max(e.clientY - trackRect.top - thumb.clientHeight/2, 0), trackRect.height - thumb.clientHeight);
-      const pct = y / Math.max(trackRect.height - thumb.clientHeight, 1);
-      const inner = currentInner();
-      if(inner){ inner.scrollTop = pct * (inner.scrollHeight - inner.clientHeight); }
-      updateThumbPosition(y);
+    const PROJECTS = [
+      { id: 'Design_01', cat: 'design', kind: 'Flyer', name: 'Underground Connexion Records',
+        desc: 'Série de visuels promotionnels réalisés pour le label Underground Connexion Records dans le cadre des after foire du Valais organisés par le collectif.',
+        cover: 'IMG/design-1d.jpg', images: seq('design-1', ['', 'b', 'c', 'd', 'e', 'f']) },
+      { id: 'Design_02', cat: 'design', kind: 'Logo', name: 'SpaceHunter',
+        desc: 'Création du logo officiel du projet SpaceHunter.',
+        cover: 'IMG/design-2b.jpg', images: seq('design-2', ['b', 'c', 'd', 'e', 'f']) },
+      { id: 'Design_03', cat: 'design', kind: 'Cover', name: 'Asylum',
+        desc: 'Pochette d’album réalisée pour le projet musical orienté deathcore nommé « Asylum ».',
+        cover: 'IMG/design-3.jpg', images: seq('design-3', ['', 'b', 'c', 'd', 'e', 'f']) },
+      { id: 'Design_04', cat: 'design', kind: 'Cover', name: 'Les fleurs du mal',
+        desc: 'Projet consistant à réaliser la couverture et la mise en page du recueil de poèmes « Les fleurs du mal » de Charles Baudelaire.',
+        cover: 'IMG/design-4.jpg', images: seq('design-4', ['', 'b', 'c', 'd', 'e', 'f']) },
+      { id: 'Photo_01', cat: 'photo', kind: 'Portrait', name: 'Clair-obscur et glitch',
+        desc: 'Portrait en clair-obscur avec des superpositions à effet « glitch ».',
+        cover: 'IMG/photo-1b.jpg', images: seq('photo-1', ['b', 'c', 'd', 'e', 'f']) },
+      { id: 'Video_01', cat: 'video', kind: 'After movie', name: 'Underground Connexion Records',
+        desc: 'Montage vidéo réalisé dans le cadre de l’after movie d’une soirée sur le thème de l’orgueil, organisée par le collectif de musique techno valaisan Underground Connexion Records.',
+        cover: 'IMG/video-1.jpg', video: 'VIDS/video-1.mp4' },
+      { id: 'Web_01', cat: 'web', kind: 'Application mobile', name: 'Re’Art',
+        desc: 'Prototype d’application mobile orientée récupération et recyclage par le prisme de l’art.',
+        cover: 'IMG/web-1.jpg', images: seq('web-1', ['', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) },
+      { id: 'Web_02', cat: 'web', kind: 'Site web', name: 'SpaceHunter',
+        desc: 'Site web réalisé pour SpaceHunter dans le but de partager la connaissance et la passion du cosmos.',
+        cover: 'IMG/web-2.jpg', images: seq('web-2', ['', 'b', 'c', 'd']) }
+    ];
+
+    /* ======================================================
+       OUTILS
+       ====================================================== */
+    const $  = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    const BASE_TITLE = document.title;
+
+    const pagesEl = $('#pages');
+    const viewer = $('#viewer');
+    const MAIN = $$('.page').length; // pages « principales » (avant les pages projet)
+
+    /* Bandeau défilant */
+    const unit = '<span class="f">Dylan Lehmann</span><i></i><span class="o">Portfolio</span><i></i>';
+    $('#marqueeTrack').innerHTML = `<div class="marqueeGroup">${unit.repeat(4)}</div><div class="marqueeGroup">${unit.repeat(4)}</div>`;
+
+    /* ======================================================
+       CONSTRUCTION : onglets, cartes et pages projet
+       ====================================================== */
+    const ARROW_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+
+    $('#projectsTabs').innerHTML = CATS.map(c => {
+      const n = PROJECTS.filter(p => p.cat === c.id).length;
+      return `<button type="button" class="tab" role="tab" data-tab="${c.id}" aria-selected="false"><span>${c.label}</span><small>${n}</small></button>`;
+    }).join('');
+
+    const gallery = $('#projectsGallery');
+    PROJECTS.forEach((p, i) => {
+      gallery.insertAdjacentHTML('beforeend', `
+        <a class="projCard" href="#projet-${p.id}" data-cat="${p.cat}" data-cursor="Ouvrir">
+          <span class="thumb"><img src="${esc(p.cover)}" alt="${esc(p.kind + ' ' + p.name)}" loading="lazy" decoding="async"></span>
+          <span class="meta"><span class="kind">${esc(p.kind)}</span><span class="name">${esc(p.name)}</span></span>
+        </a>`);
+
+      const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length];
+      const next = PROJECTS[(i + 1) % PROJECTS.length];
+      const media = p.video
+        ? `<div class="videoWrap"><video controls playsinline preload="metadata" poster="${esc(p.cover)}"><source src="${esc(p.video)}" type="video/mp4">Votre navigateur ne peut pas lire cette vidéo.</video></div>`
+        : `<div class="masonry">${p.images.map((src, k) => `
+            <button type="button" class="shot" data-cursor="Agrandir" aria-label="Agrandir l’image ${k + 1} sur ${p.images.length}">
+              <img src="${esc(src)}" alt="${esc(p.kind + ' ' + p.name)}, image ${k + 1}" loading="lazy" decoding="async">
+            </button>`).join('')}</div>`;
+
+      pagesEl.insertAdjacentHTML('beforeend', `
+        <section class="page projectPage" data-route="projet-${p.id}" data-nav="projets" data-cat="${p.cat}" aria-label="${esc(p.kind + ' ' + p.name)}">
+          <div class="pageInner">
+            <article>
+              <header class="projectHead">
+                <a class="back" href="#projets">${ARROW_BACK}Retour aux projets</a>
+                <div class="projectTitle"><span class="pill">${esc(p.kind)}</span><h1 class="title">${esc(p.name)}</h1></div>
+                <p class="lead">${esc(p.desc)}</p>
+              </header>
+              ${media}
+              <nav class="pager" aria-label="Autres projets">
+                <a href="#projet-${prev.id}"><small>Précédent</small><span>${esc(prev.kind)}, ${esc(prev.name)}</span></a>
+                <a class="next" href="#projet-${next.id}"><small>Suivant</small><span>${esc(next.kind)}, ${esc(next.name)}</span></a>
+              </nav>
+            </article>
+          </div>
+        </section>`);
     });
 
-    // update thumb position based on current inner scroll
-    function updateThumbFromScroll(){
-      const inner = currentInner();
-      const trackRect = scrollbarTrack.getBoundingClientRect();
-      if(!inner) return;
-      const maxScrollable = Math.max(inner.scrollHeight - inner.clientHeight, 1);
-      const pct = inner.scrollTop / maxScrollable;
-      const y = pct * Math.max(trackRect.height - thumb.clientHeight, 1);
-      thumb.style.top = y + 'px';
+    const pages = $$('.page');
+    const routes = pages.map(p => p.dataset.route);
+    const navLinks = $$('#mainNav a');
+    const nav = $('#mainNav');
+    const pill = $('#navPill');
+
+    /* ======================================================
+       NAVIGATION (routage par #hash : le bouton « précédent »
+       du navigateur fonctionne et chaque page a son lien)
+       ====================================================== */
+    let current = -1;
+    const indexFromHash = () => {
+      const i = routes.indexOf(decodeURIComponent(location.hash.slice(1)));
+      return i < 0 ? 0 : i;
+    };
+    const go = route => { if (location.hash !== '#' + route) location.hash = route; };
+
+    function movePill() {
+      const a = navLinks.find(l => l.classList.contains('active'));
+      if (!a) return;
+      pill.style.width = a.offsetWidth + 'px';
+      pill.style.transform = `translateX(${a.offsetLeft}px)`;
+      nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
     }
 
-    function updateThumbPosition(y){ thumb.style.top = y + 'px'; }
+    function show(index, instant = false) {
+      index = clamp(index, 0, pages.length - 1);
+      const leaving = current;
+      current = index;
 
-    // observe scroll inside all pageInner and update thumb for the visible page
-    document.querySelectorAll('.pageInner').forEach((pi, idx)=>{
-      pi.addEventListener('scroll', ()=>{
-        if(currentIndex === idx) updateThumbFromScroll();
+      if (instant) pagesEl.classList.add('no-anim');
+      pagesEl.style.transform = `translate3d(${-index * 100}vw,0,0)`;
+      if (instant) { void pagesEl.offsetWidth; pagesEl.classList.remove('no-anim'); }
+
+      pages.forEach((pg, i) => {
+        const on = i === index;
+        pg.classList.toggle('is-current', on);
+        pg.inert = !on; // empêche le focus clavier dans les pages hors écran
+        if (!on) $$('video', pg).forEach(v => v.pause());
       });
-      // ensure initial scroll position is at top
-      pi.scrollTop = 0;
-    });
 
-    // initial thumb placement on load
-    window.addEventListener('load', ()=>{ setTimeout(updateThumbFromScroll,200); });
+      const pg = pages[index];
+      const navRoute = pg.dataset.nav || pg.dataset.route;
+      navLinks.forEach(a => {
+        const on = a.dataset.route === navRoute;
+        a.classList.toggle('active', on);
+        on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+      });
+      movePill();
+
+      if (pg.classList.contains('projectPage')) {
+        $('.pageInner', pg).scrollTop = 0;
+        setTab(pg.dataset.cat, false); // « Retour aux projets » revient dans la bonne catégorie
+        document.title = `${pg.getAttribute('aria-label')} | Portfolio Dylan Lehmann`;
+      } else {
+        document.title = BASE_TITLE;
+      }
+
+      bindScrollbar(pg);
+      playSkills(pg.dataset.route === 'competences');
+      if (leaving !== -1 && leaving !== index) lbCloseSilently();
+    }
+
+    window.addEventListener('hashchange', () => show(indexFromHash()));
+    window.addEventListener('resize', () => { movePill(); updateThumb(); });
+    viewer.addEventListener('scroll', () => { viewer.scrollLeft = 0; viewer.scrollTop = 0; }); // sécurité
 
     /* ======================================================
-       SKILLS: animate progress bars when Skills page is visible
+       ONGLETS DE PROJETS
        ====================================================== */
-    const skillsObserver = new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          // animate fills inside this pageInner
-          entry.target.querySelectorAll('.skill').forEach(s=>{
-            const pct = s.dataset.percent || 0; s.querySelector('.fill').style.width = pct + '%';
-          });
+    function setTab(cat, animate = true) {
+      $$('.tab').forEach(t => {
+        const on = t.dataset.tab === cat;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      let k = 0;
+      $$('.projCard', gallery).forEach(c => {
+        const on = c.dataset.cat === cat;
+        c.hidden = !on;
+        c.classList.remove('pop');
+        if (on && animate) { c.style.setProperty('--k', k++); void c.offsetWidth; c.classList.add('pop'); }
+      });
+      updateThumb();
+    }
+    $('#projectsTabs').addEventListener('click', e => {
+      const t = e.target.closest('.tab');
+      if (t) setTab(t.dataset.tab);
+    });
+    $('#projectsTabs').addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const tabs = $$('.tab'); const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+      const n = tabs[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      e.preventDefault(); e.stopPropagation(); setTab(n.dataset.tab); n.focus();
+    });
+
+    /* ======================================================
+       COMPÉTENCES : barres + compteurs
+       ====================================================== */
+    const skills = $$('.skill');
+    function count(el, to, dur, delay) {
+      cancelAnimationFrame(el._r);
+      const t0 = performance.now() + delay;
+      const step = now => {
+        const k = clamp((now - t0) / dur, 0, 1);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + '%';
+        if (k < 1) el._r = requestAnimationFrame(step);
+      };
+      el._r = requestAnimationFrame(step);
+    }
+    function playSkills(on) {
+      skills.forEach((s, i) => {
+        const bar = $('.skillBar i', s), val = $('.skillVal', s), to = +s.dataset.p || 0;
+        if (on) {
+          bar.style.transitionDelay = (0.3 + i * 0.06) + 's';
+          bar.style.width = to + '%';
+          count(val, to, 1000, 300 + i * 60);
         } else {
-          // reset on leave
-          entry.target.querySelectorAll('.skill').forEach(s=>{ s.querySelector('.fill').style.width = '0%'; });
+          cancelAnimationFrame(val._r);
+          bar.style.transitionDelay = '0s';
+          bar.style.width = '0%';
+          val.textContent = '0%';
         }
       });
-    },{threshold:0.25});
+    }
 
-    // observe the skills pageInner
-    const skillsPageInner = document.getElementById('skillsInner');
-    if(skillsPageInner){ skillsObserver.observe(skillsPageInner); }
-
-    /* ======================================================
-       PROJECTS: sub-navigation and gallery interactions
-       ====================================================== */
-    const projectTabs = document.querySelectorAll('#projectsNav a');
-    const projectTabPanels = document.querySelectorAll('.gallery.tab');
-    projectTabs.forEach(t=>t.addEventListener('click', e=>{
-      e.preventDefault(); const tab = t.dataset.tab; projectTabs.forEach(x=>x.classList.toggle('active', x===t));
-      projectTabPanels.forEach(p=>{ p.style.display = (p.dataset.tab===tab)?'grid':'none'; });
-    }));
-
-
+    /* Parcours : la ligne se dessine quand elle devient visible */
+    const homeInner = $('.pageInner', pages[0]);
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+    }), { root: homeInner, threshold: 0.2 });
+    $$('.timeline', homeInner).forEach(t => io.observe(t));
 
     /* ======================================================
-       CONTACT FORM: validation and mailto fallback
+       BARRE DE DÉFILEMENT PERSONNALISÉE
        ====================================================== */
-    const contactForm = document.getElementById('contactForm');
-    contactForm.addEventListener('submit', e=>{
+    const sb = $('#scrollbar'), thumb = $('#thumb'), track = $('.track', sb);
+    let inner = null;
+    const ro = new ResizeObserver(() => updateThumb());
+
+    function bindScrollbar(pg) {
+      ro.disconnect();
+      inner = $('.pageInner', pg);
+      ro.observe(inner);
+      if (inner.firstElementChild) ro.observe(inner.firstElementChild);
+      updateThumb();
+    }
+    function updateThumb() {
+      if (!inner) return;
+      const max = inner.scrollHeight - inner.clientHeight;
+      if (max <= 2) { sb.classList.add('is-idle'); return; }
+      sb.classList.remove('is-idle');
+      const th = track.clientHeight;
+      const h = Math.max(48, th * inner.clientHeight / inner.scrollHeight);
+      thumb.style.height = h + 'px';
+      thumb.style.transform = `translateY(${(inner.scrollTop / max) * (th - h)}px)`;
+    }
+    pages.forEach(pg => $('.pageInner', pg).addEventListener('scroll', () => { if (pg.classList.contains('is-current')) updateThumb(); }, { passive: true }));
+
+    let dragOff = null;
+    thumb.addEventListener('pointerdown', e => { thumb.setPointerCapture(e.pointerId); dragOff = e.clientY - thumb.getBoundingClientRect().top; e.preventDefault(); });
+    thumb.addEventListener('pointermove', e => {
+      if (dragOff == null || !inner) return;
+      const tr = track.getBoundingClientRect(), th = thumb.offsetHeight;
+      const y = clamp(e.clientY - tr.top - dragOff, 0, tr.height - th);
+      inner.scrollTop = (y / Math.max(tr.height - th, 1)) * (inner.scrollHeight - inner.clientHeight);
+    });
+    ['pointerup', 'pointercancel'].forEach(t => thumb.addEventListener(t, () => { dragOff = null; }));
+    track.addEventListener('pointerdown', e => {
+      if (e.target === thumb || !inner) return;
+      const tr = track.getBoundingClientRect();
+      inner.scrollTo({ top: (e.clientY - tr.top) / tr.height * (inner.scrollHeight - inner.clientHeight), behavior: 'smooth' });
+    });
+
+    /* ======================================================
+       VISIONNEUSE D'IMAGES (corrigée : s'ouvre depuis les
+       images des pages projet, sans erreur JS)
+       ====================================================== */
+    const lb = $('#lightbox'), lbImg = $('#lbImg'), lbCount = $('#lbCount');
+    let lbList = [], lbIndex = 0, lastFocus = null;
+    let z = { s: 1, x: 0, y: 0 };
+    const lbIsOpen = () => lb.classList.contains('is-open');
+
+    function applyZoom() {
+      lbImg.style.transform = `translate3d(${z.x}px,${z.y}px,0) scale(${z.s})`;
+      lb.classList.toggle('is-zoomed', z.s > 1);
+    }
+    function lbShow(i) {
+      lbIndex = (i + lbList.length) % lbList.length;
+      z = { s: 1, x: 0, y: 0 }; applyZoom();
+      const img = lbList[lbIndex];
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      lbCount.textContent = `${lbIndex + 1} / ${lbList.length}`;
+      lb.classList.toggle('single', lbList.length < 2);
+      [lbIndex + 1, lbIndex - 1].forEach(n => { const m = lbList[(n + lbList.length) % lbList.length]; if (m) new Image().src = m.currentSrc || m.src; });
+    }
+    function lbOpenAt(imgs, i) {
+      lastFocus = document.activeElement;
+      lbList = imgs;
+      lb.inert = false;
+      lb.classList.add('is-open');
+      lbShow(i);
+      $('.lbClose', lb).focus();
+    }
+    function lbCloseSilently() { lb.classList.remove('is-open'); lb.inert = true; }
+    function lbClose() { lbCloseSilently(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+    document.addEventListener('click', e => {
+      const shot = e.target.closest('.shot');
+      if (!shot) return;
+      const imgs = $$('.shot img', shot.closest('.masonry'));
+      lbOpenAt(imgs, imgs.indexOf($('img', shot)));
+    });
+    $('.lbClose', lb).addEventListener('click', lbClose);
+    $('.lbPrev', lb).addEventListener('click', () => lbShow(lbIndex - 1));
+    $('.lbNext', lb).addEventListener('click', () => lbShow(lbIndex + 1));
+    lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('lbStage')) lbClose(); });
+    lb.addEventListener('wheel', e => {
       e.preventDefault();
-      let valid = true;
-      const prenom = document.getElementById('prenom'); const nom = document.getElementById('nom'); const email = document.getElementById('email'); const message = document.getElementById('message');
-      // simple validation
-      if(!prenom.value.trim()){ valid=false; document.getElementById('err-prenom').style.display='block'; } else document.getElementById('err-prenom').style.display='none';
-      if(!nom.value.trim()){ valid=false; document.getElementById('err-nom').style.display='block'; } else document.getElementById('err-nom').style.display='none';
-      if(!email.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)){ valid=false; document.getElementById('err-email').style.display='block'; } else document.getElementById('err-email').style.display='none';
-      if(!message.value.trim()){ valid=false; document.getElementById('err-message').style.display='block'; } else document.getElementById('err-message').style.display='none';
+      z.s = clamp(z.s * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 1, 5);
+      if (z.s === 1) { z.x = 0; z.y = 0; }
+      applyZoom();
+    }, { passive: false });
+    lbImg.addEventListener('dblclick', () => { z = { s: z.s > 1 ? 1 : 2.5, x: 0, y: 0 }; applyZoom(); });
 
-      if(!valid){ document.getElementById('formStatus').textContent = 'Veuillez corriger les champs indiqués.'; return; }
-
-      // Try to open user's email client with mailto (can't send directly from frontend without server)
-      const to = 'dylan.lehmann2001@gmail.com';
-      const subject = encodeURIComponent('Contact depuis portfolio — ' + prenom.value + ' ' + nom.value);
-      const body = encodeURIComponent(message.value + '\n\n---\nContact: ' + prenom.value + ' ' + nom.value + ' — ' + email.value);
-      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
-      document.getElementById('formStatus').textContent = 'Votre client mail devrait s\'ouvrir. Si ce n\'est pas le cas, copiez-collez votre message à: ' + to;
+    let drag = null;
+    lbImg.addEventListener('pointerdown', e => { lbImg.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ox: z.x, oy: z.y }; });
+    lbImg.addEventListener('pointermove', e => {
+      if (!drag || z.s <= 1) return;
+      z.x = drag.ox + (e.clientX - drag.x); z.y = drag.oy + (e.clientY - drag.y); applyZoom();
     });
+    lbImg.addEventListener('pointerup', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x; drag = null;
+      if (z.s === 1 && Math.abs(dx) > 70) lbShow(lbIndex + (dx < 0 ? 1 : -1)); // balayage tactile
+    });
+    lbImg.addEventListener('pointercancel', () => { drag = null; });
 
     /* ======================================================
-       KEYBOARD fallback navigation
+       CLAVIER (la visionneuse a la priorité sur la navigation)
        ====================================================== */
-      document.addEventListener('keydown', e=>{
-      if(e.key === 'ArrowRight') goTo(currentIndex + 1);
-      if(e.key === 'ArrowLeft')  goTo(currentIndex - 1);
+    document.addEventListener('keydown', e => {
+      if (lbIsOpen()) {
+        if (e.key === 'Escape') lbClose();
+        else if (e.key === 'ArrowLeft') lbShow(lbIndex - 1);
+        else if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target.closest && e.target.closest('input,textarea,select,video,[contenteditable]')) return;
+      if (current < MAIN) {
+        if (e.key === 'ArrowRight') go(routes[Math.min(current + 1, MAIN - 1)]);
+        if (e.key === 'ArrowLeft') go(routes[Math.max(current - 1, 0)]);
+      } else if (e.key === 'Escape') go('projets');
     });
 
-    // === TIMELINE ANIMATIONS ===
-const timelineColumns = document.querySelectorAll('.timeline-column');
+    /* Balayage tactile entre les pages */
+    let sx = null, sy = 0, st = 0;
+    viewer.addEventListener('touchstart', e => {
+      if (lbIsOpen() || e.target.closest('video,input,textarea')) return;
+      const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
+    }, { passive: true });
+    viewer.addEventListener('touchend', e => {
+      if (sx == null) return;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - st > 600) return;
+      if (current < MAIN) go(routes[clamp(current + (dx < 0 ? 1 : -1), 0, MAIN - 1)]);
+      else if (dx > 0) go('projets');
+    }, { passive: true });
 
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
+    /* ======================================================
+       IMAGES MANQUANTES : message discret au lieu d'un trou
+       ====================================================== */
+    document.addEventListener('error', e => {
+      const t = e.target;
+      if (!t || t.tagName !== 'IMG' || t.id === 'lbImg') return;
+      t.classList.add('is-broken');
+      const host = t.closest('.shot,.thumb'); if (host) host.classList.add('is-missing');
+    }, true);
 
-      const line = entry.target.querySelector('.timeline-line');
-      const items = entry.target.querySelectorAll('.timeline-item');
+    /* ======================================================
+       CURSEUR, FAISCEAU LUMINEUX, BOUTONS MAGNÉTIQUES
+       ====================================================== */
+    if (fine) {
+      document.documentElement.classList.add('fine');
+      const dot = $('#cursorDot'), ring = $('#cursorRing'), ringText = $('#cursorText'), bg = $('#bg');
+      let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
 
-      const totalHeight =
-        items[items.length - 1].offsetTop -
-        items[0].offsetTop +
-        60;
+      addEventListener('pointermove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+        bg.style.setProperty('--mx', mx + 'px');
+        bg.style.setProperty('--my', my + 'px');
+      }, { passive: true });
+      (function loop() {
+        rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+        ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+        requestAnimationFrame(loop);
+      })();
 
-      line.style.height = totalHeight + "px";
-
-      items.forEach((item, i) => {
-        setTimeout(() => {
-          item.style.opacity = 1;
-          item.style.transform = "translateY(0)";
-        }, i * 200);
+      document.addEventListener('pointerover', e => {
+        const t = e.target.closest('[data-cursor],a,button,input,textarea,label');
+        const label = t && t.dataset.cursor;
+        ring.classList.toggle('label', !!label);
+        ring.classList.toggle('hot', !!t && !label);
+        if (label) ringText.textContent = label;
       });
 
-      observer.unobserve(entry.target);
+      $$('.btn').forEach(b => {
+        b.addEventListener('pointermove', e => {
+          const r = b.getBoundingClientRect();
+          b.style.setProperty('--tx', ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + 'px');
+          b.style.setProperty('--ty', ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + 'px');
+        });
+        b.addEventListener('pointerleave', () => { b.style.setProperty('--tx', '0px'); b.style.setProperty('--ty', '0px'); });
+      });
     }
-  });
-}, { threshold: 0.3 });
 
-timelineColumns.forEach(col => observer.observe(col));
+    /* ======================================================
+       FORMULAIRE DE CONTACT (validation + mailto)
+       ====================================================== */
+    const form = $('#contactForm'), status = $('#formStatus');
+    const checks = {
+      prenom: v => v.trim() !== '',
+      nom: v => v.trim() !== '',
+      email: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()),
+      message: v => v.trim() !== ''
+    };
+    form.addEventListener('input', e => {
+      if (e.target.name in checks && checks[e.target.name](e.target.value)) {
+        e.target.setAttribute('aria-invalid', 'false'); $('#err-' + e.target.name).hidden = true;
+      }
+    });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let first = null;
+      Object.keys(checks).forEach(n => {
+        const el = form.elements[n], good = checks[n](el.value);
+        el.setAttribute('aria-invalid', String(!good));
+        $('#err-' + n).hidden = good;
+        if (!good && !first) first = el;
+      });
+      status.classList.remove('ok');
+      if (first) { status.textContent = 'Veuillez corriger les champs indiqués.'; first.focus(); return; }
 
-// project click -> naviguer vers la page dédiée
-document.querySelectorAll('.projCard').forEach(card => {
-  card.addEventListener('click', () => {
-    const projId = card.dataset.proj; // ex: "Design_01"
-    const pageEl = document.getElementById(`project-${projId}`);
-    if (pageEl) {
-      // calculer l'index dans le carousel
-      const index = Array.from(pagesEl.children).indexOf(pageEl);
-      goTo(index);
-    }
-  });
-});
+      // Un site statique ne peut pas envoyer d'e-mail seul : on ouvre le client mail de la personne.
+      const to = 'dylan.lehmann2001@gmail.com';
+      const f = form.elements;
+      const subject = encodeURIComponent(`Contact depuis portfolio — ${f.prenom.value} ${f.nom.value}`);
+      const body = encodeURIComponent(`${f.message.value}\n\n---\nContact : ${f.prenom.value} ${f.nom.value} — ${f.email.value}`);
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      status.classList.add('ok');
+      status.textContent = `Votre application mail devrait s’ouvrir. Sinon, copiez votre message et écrivez à ${to}.`;
+    });
 
-document.addEventListener("DOMContentLoaded", () => {
+    /* ======================================================
+       DÉMARRAGE
+       ====================================================== */
+    setTab('design', false);
+    show(indexFromHash(), true);
 
-  const lightbox = document.getElementById("lightbox");
-  const lightboxImg = document.getElementById("lightboxImg");
-  const closeBtn = document.querySelector(".lightboxClose");
-  const prevBtn = document.getElementById("prevImg");
-  const nextBtn = document.getElementById("nextImg");
-
-  // Sélectionne toutes les images des pages projets
-  const imgs = Array.from(document.querySelectorAll(".projectPageInner img"));
-  let currentIndex = 0;
-  let scale = 1;
-
-  function openLightbox(index) {
-    currentIndex = index;
-    lightboxImg.src = imgs[currentIndex].src;
-    scale = 1;
-    lightboxImg.style.transform = `scale(${scale})`;
-    lightbox.classList.add("active");
-  }
-
-  function showPrev() {
-    if (currentIndex > 0) openLightbox(currentIndex - 1);
-  }
-
-  function showNext() {
-    if (currentIndex < imgs.length - 1) openLightbox(currentIndex + 1);
-  }
-
-  // click sur une image ouvre lightbox
-  imgs.forEach((img, index) => {
-    img.addEventListener("click", () => openLightbox(index));
-  });
-
-  // Fermeture
-  closeBtn.addEventListener("click", () => lightbox.classList.remove("active"));
-  lightbox.addEventListener("click", e => { if (e.target === lightbox) lightbox.classList.remove("active"); });
-
-  // Navigation via boutons
-  prevBtn.addEventListener("click", showPrev);
-  nextBtn.addEventListener("click", showNext);
-
-  // Navigation via flèches clavier
-  document.addEventListener("keydown", e => {
-    if (!lightbox.classList.contains("active")) return;
-    if (e.key === "ArrowLeft") showPrev();
-    if (e.key === "ArrowRight") showNext();
-    if (e.key === "Escape") lightbox.classList.remove("active");
-  });
-
-  // Zoom avec molette
-  lightboxImg.addEventListener("wheel", e => {
-    e.preventDefault();
-    if (e.deltaY < 0) scale += 0.1;
-    else if (e.deltaY > 0 && scale > 0.2) scale -= 0.1;
-    lightboxImg.style.transform = `scale(${scale})`;
-  });
-
-});
-
-
-
-
+    const ready = () => { document.documentElement.classList.add('ready'); movePill(); };
+    Promise.race([
+      (document.fonts && document.fonts.ready) || Promise.resolve(),
+      new Promise(r => setTimeout(r, 1200))
+    ]).then(ready);
+  })();
   </script>
-
-<!-- LIGHTBOX -->
-<!-- LIGHTBOX CAROUSEL -->
-<div id="lightbox" class="lightboxOverlay">
-  <span class="lightboxClose">×</span>
-  <img id="lightboxImg" class="lightboxImage" src="" alt="">
-  <!-- Navigation -->
-  <button id="prevImg" style="position:absolute;left:24px;top:50%;transform:translateY(-50%);font-size:36px;color:white;background:none;border:none;cursor:pointer;">‹</button>
-  <button id="nextImg" style="position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:36px;color:white;background:none;border:none;cursor:pointer;">›</button>
-</div>
-
 </body>
 </html>
 
